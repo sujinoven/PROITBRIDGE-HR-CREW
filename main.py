@@ -12,7 +12,10 @@ Pages:
     /resign         → Resignation form  →  starts the resignation crew
     /requests/1     → Result for resignation request 1
 """
-import re
+from pathlib import Path
+from uuid import uuid4
+from fastapi import UploadFile, File, HTTPException
+from s3_storage import upload_file_to_s3
 from datetime import date
 
 import markdown
@@ -27,6 +30,41 @@ from crew.hr_crew import ask_hr, run_resignation_crew
 app = FastAPI(title="ProITBridge HR Crew")
 app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
+
+@app.post("/upload-document")
+def upload_document(file: UploadFile = File(...)):
+    try:
+        if not file.filename:
+            raise HTTPException(
+                status_code=400,
+                detail="No filename provided"
+            )
+
+        extension = Path(file.filename).suffix
+        object_key = f"hr-documents/{uuid4()}{extension}"
+
+        upload_file_to_s3(
+            file.file,
+            object_key
+        )
+
+        return {
+            "message": "File uploaded successfully",
+            "filename": file.filename,
+            "object_key": object_key
+        }
+
+    except HTTPException:
+        raise
+
+    except Exception:
+        raise HTTPException(
+            status_code=500,
+            detail="File upload failed"
+        )
+
+    finally:
+        file.file.close()
 
 
 def markdown_to_html(text):
