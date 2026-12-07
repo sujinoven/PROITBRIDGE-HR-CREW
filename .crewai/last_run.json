@@ -1,0 +1,9 @@
+{
+  "execution_id": "42fbf454-f734-41bd-b226-8b83a5c9a128",
+  "tier": "authenticated",
+  "started_at": "2026-11-01T18:27:00.666+00:00",
+  "finished_at": "2026-11-01T18:27:12.363+00:00",
+  "recorded_at": "2026-11-01T18:27:12.960+00:00",
+  "amp_base_url": "https://app.crewai.com",
+  "trace_url": "https://app.crewai.com/crewai_plus/otel_traces/42fbf454-f734-41bd-b226-8b83a5c9a128"
+}
